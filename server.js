@@ -186,15 +186,8 @@ async function loadTours() {
 async function saveTours(tours) {
   if(cloud){
     if(!hasStore) throw storageError();
-    const {put,BlobPreconditionFailedError}=await import("@vercel/blob");
-    const revision=revisions.get(tours);
-    try {
-      await put(catalog,JSON.stringify(tours),{access:"private",contentType:"application/json",addRandomSuffix:false,
-        allowOverwrite:Boolean(revision),...(revision?{ifMatch:revision}:{})});
-    } catch(err) {
-      if(err instanceof BlobPreconditionFailedError) throw Object.assign(new Error("ტურების სია შეიცვალა. განაახლე გვერდი."),{status:409});
-      throw err;
-    }
+    const {put}=await import("@vercel/blob");
+    await put(catalog,JSON.stringify(tours),{access:"private",contentType:"application/json",addRandomSuffix:false,allowOverwrite:true});
     return;
   }
   const json = JSON.stringify(tours, null, 2) + "\n";
