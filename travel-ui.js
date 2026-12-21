@@ -120,6 +120,7 @@ function renderCards(list){renderInto(cards,list);}function showTrip(index){
     '<form id="booking"><label>გამგზავრების თარიღი<select id="departure" required>'+
     departures.map((d,i)=>'<option value="'+i+'">'+TravelSearch.dateLabel(d.date)+' · '+d.seats+' ადგილი</option>').join("")+
     '</select></label><input name="name" aria-label="სახელი" placeholder="სახელი და გვარი" required>'+
+    '<input name="phone" type="tel" inputmode="tel" autocomplete="tel" aria-label="ტელეფონის ნომერი" placeholder="ტელეფონის ნომერი" pattern="[0-9+()\\s-]{6,20}" title="შეიყვანე ტელეფონის სწორი ნომერი" required>'+ 
     '<input name="email" type="email" aria-label="ელფოსტა" placeholder="ელფოსტა" required>'+
     '<p>'+applied.guests+' მოგზაური · ჯამი ₾'+(t.price*applied.guests)+'</p>'+
     '<button class="primary" type="submit" '+(departures.length?'':'disabled')+'>დემო მოთხოვნის შექმნა</button></form></div>';
@@ -128,7 +129,7 @@ function renderCards(list){renderInto(cards,list);}function showTrip(index){
     e.preventDefault();
     const d=departures[Number(document.querySelector("#departure").value)];
     if(!d)return;
-    content.innerHTML='<div class="detail-body"><div class="kicker">TBS TRAVEL</div><h2>მოთხოვნა მომზადებულია</h2><p>'+t.name+' · '+TravelSearch.dateLabel(d.date)+' · '+applied.guests+' მოგზაური</p><p>ეს დემოა. მონაცემები არ გაგზავნილა და არ შენახულა.</p><button class="primary" id="done">დახურვა</button></div>';
+    content.innerHTML='<div class="detail-body"><div class="kicker">TBS TRAVEL</div><h2>მოთხოვნა მომზადებულია</h2><p>'+t.name+' · '+TravelSearch.dateLabel(d.date)+' · '+applied.guests+' მოგზაური</p><p>ტელეფონი: '+esc(data.get("phone"))+'</p><p>ეს დემოა. მონაცემები არ გაგზავნილა და არ შენახულა.</p><button class="primary" id="done">დახურვა</button></div>';
     document.querySelector("#done").onclick=()=>dialog.close();
   });
 }
