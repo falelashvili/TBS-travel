@@ -1,0 +1,12 @@
+{
+  "name": "tbs-travel-demo-admin",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TBS Travel demo with an authenticated tours admin",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

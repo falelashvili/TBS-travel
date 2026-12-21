@@ -1,0 +1,180 @@
+[
+  {
+    "id": "tour-01",
+    "name": "ვენეცია",
+    "country": "იტალია",
+    "aliases": "venice italy venezia",
+    "image": "assets/venice.jpg",
+    "price": 790,
+    "days": 4,
+    "tag": "პოპულარული",
+    "desc": "არხები, ისტორიული ქუჩები და სან მარკოს მოედანი.",
+    "daysOfMonth": [
+      8,
+      22
+    ],
+    "capacity": 8,
+    "active": true
+  },
+  {
+    "name": "პარიზი",
+    "country": "საფრანგეთი",
+    "aliases": "paris france",
+    "image": "assets/paris.jpg",
+    "price": 990,
+    "days": 5,
+    "tag": "ქალაქის ტური",
+    "desc": "ეიფელის კოშკი, მუზეუმები და სეირნობა სენის სანაპიროზე.",
+    "daysOfMonth": [
+      10,
+      24
+    ],
+    "capacity": 6,
+    "id": "tour-02",
+    "active": true
+  },
+  {
+    "name": "ტოკიო",
+    "country": "იაპონია",
+    "aliases": "tokyo japan",
+    "image": "assets/tokyo.jpg",
+    "price": 1890,
+    "days": 7,
+    "tag": "აღმოაჩინე",
+    "desc": "თანამედროვე ქალაქი, ტაძრები და იაპონური კულტურა.",
+    "daysOfMonth": [
+      12,
+      26
+    ],
+    "capacity": 5,
+    "id": "tour-03",
+    "active": true
+  },
+  {
+    "name": "ჩინკვე-ტერე",
+    "country": "იტალია",
+    "aliases": "cinque terre italy",
+    "image": "assets/italy.jpg",
+    "price": 890,
+    "days": 5,
+    "tag": "სანაპირო",
+    "desc": "ფერადი სანაპირო სოფლები და ხმელთაშუა ზღვის ხედები.",
+    "daysOfMonth": [
+      15,
+      28
+    ],
+    "capacity": 7,
+    "id": "tour-04",
+    "active": true
+  },
+  {
+    "name": "ზღვის დასვენება",
+    "country": "სანაპირო",
+    "aliases": "beach sea coast",
+    "image": "assets/hero.jpg",
+    "price": 690,
+    "days": 6,
+    "tag": "დასვენება",
+    "desc": "ქვიშიანი სანაპირო და დასვენება ზღვის პირას.",
+    "daysOfMonth": [
+      9,
+      20
+    ],
+    "capacity": 8,
+    "id": "tour-05",
+    "active": true
+  },
+  {
+    "name": "იტალიის ქალაქები",
+    "country": "იტალია",
+    "aliases": "italy venice rome florence",
+    "image": "assets/venice.jpg",
+    "price": 1590,
+    "oldPrice": 1990,
+    "discount": 20,
+    "days": 7,
+    "tag": "ფასდაკლება −20%",
+    "desc": "რომი, ვენეცია და ფლორენცია — იტალიური ქალაქების ერთ ტურში.",
+    "daysOfMonth": [
+      6,
+      20
+    ],
+    "capacity": 8,
+    "id": "tour-06",
+    "active": true
+  },
+  {
+    "name": "პარიზი + ვერსალი",
+    "country": "საფრანგეთი",
+    "aliases": "paris versailles france",
+    "image": "assets/paris.jpg",
+    "price": 1190,
+    "oldPrice": 1490,
+    "discount": 20,
+    "days": 6,
+    "tag": "ფასდაკლება −20%",
+    "desc": "პარიზის ღირსშესანიშნაობები და ვერსალის სასახლე ერთ მარშრუტში.",
+    "daysOfMonth": [
+      9,
+      23
+    ],
+    "capacity": 6,
+    "id": "tour-07",
+    "active": true
+  },
+  {
+    "name": "ტოკიო + კიოტო",
+    "country": "იაპონია",
+    "aliases": "tokyo kyoto japan",
+    "image": "assets/tokyo.jpg",
+    "price": 1690,
+    "oldPrice": 2090,
+    "discount": 19,
+    "days": 9,
+    "tag": "ფასდაკლება −19%",
+    "desc": "ტოკიოს ენერგიული ქუჩები და კიოტოს ტრადიციული ატმოსფერო.",
+    "daysOfMonth": [
+      12,
+      26
+    ],
+    "capacity": 5,
+    "id": "tour-08",
+    "active": true
+  },
+  {
+    "name": "კაპადოკიის საჰაერო ტური",
+    "country": "თურქეთი",
+    "aliases": "cappadocia turkey turkiye",
+    "image": "assets/travel.jpg",
+    "price": 790,
+    "oldPrice": 990,
+    "discount": 20,
+    "days": 5,
+    "tag": "ფასდაკლება −20%",
+    "desc": "კაპადოკიის ხეობები და საჰაერო ბურთებით ცნობილი ხედები.",
+    "daysOfMonth": [
+      11,
+      25
+    ],
+    "capacity": 7,
+    "id": "tour-09",
+    "active": true
+  },
+  {
+    "id": "9a4fc0c3-48f0-4c05-9d36-5b8b7e560d76",
+    "name": "barcelona",
+    "country": "es",
+    "aliases": "",
+    "image": "assets/beach-coast.jpg",
+    "price": 3,
+    "days": 5,
+    "tag": "ტური",
+    "desc": "4",
+    "daysOfMonth": [
+      8,
+      22
+    ],
+    "capacity": 1,
+    "active": true
+  }
+]

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f6f5">
+<title>TBS Travel — ადმინისტრირება</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header class="topbar">
+  <a href="index.html" class="brand"><img class="brand-logo" src="assets/tbs-facebook-logo.jpg" alt="TBS Travel Business Service"><small>ადმინისტრატორი</small></a>
+  <div class="account" id="account" hidden><span class="status-dot"></span><span id="account-name"></span><button id="logout" class="quiet-button" type="button">გასვლა</button></div>
+</header>
+<main class="shell">
+  <section class="login-wrap" id="login-panel">
+    <div class="login-card">
+      <img class="login-logo" src="assets/tbs-facebook-logo.jpg" alt="TBS Travel Business Service"><p class="eyebrow">TBS TRAVEL</p>
+      <h1>ადმინისტრატორი</h1>
+      <p class="muted">შედი, რომ ტურები და შეთავაზებები განაახლო.</p>
+      <form id="login-form">
+        <label>მომხმარებლის სახელი<input name="username" autocomplete="username" required autofocus></label>
+        <label>პაროლი<input name="password" type="password" autocomplete="current-password" required></label>
+        <button class="primary" type="submit">შესვლა <span aria-hidden="true">→</span></button>
+        <p class="form-error" id="login-error" role="alert"></p>
+      </form>
+      <a class="back-link" href="index.html">← საიტზე დაბრუნება</a>
+    </div>
+  </section>
+  <section id="dashboard" hidden>
+    <div class="welcome"><div><p class="eyebrow">საიტის მართვა</p><h1>გამარჯობა 👋</h1><p class="muted">ტურების განახლება აქვე აისახება საიტზე.</p></div><button class="primary add-button" id="add-tour" type="button"><span aria-hidden="true">＋</span> ახალი ტური</button></div>
+    <div class="stats">
+      <article class="stat-card"><span class="stat-icon red">◉</span><div><span class="stat-label">ტური სულ</span><strong id="stat-total">0</strong></div></article>
+      <article class="stat-card"><span class="stat-icon green">✓</span><div><span class="stat-label">გამოქვეყნებული</span><strong id="stat-active">0</strong></div></article>
+      <article class="stat-card"><span class="stat-icon rose">%</span><div><span class="stat-label">სპეციალური შეთავაზება</span><strong id="stat-deals">0</strong></div></article>
+    </div>
+    <section class="list-panel">
+      <div class="list-heading"><div><h2>ტურები</h2><p class="muted">ფასი, ფოტო და გამოქვეყნების მდგომარეობა</p></div><label class="search"><span>⌕</span><input id="tour-search" type="search" placeholder="ტურის ძიება"></label></div>
+      <div class="filter-tabs" role="group" aria-label="ტურების ფილტრი"><button class="filter-tab selected" data-filter="all" type="button">ყველა</button><button class="filter-tab" data-filter="active" type="button">გამოქვეყნებული</button><button class="filter-tab" data-filter="draft" type="button">დრაფტი</button></div>
+      <div class="tour-list" id="tour-list"></div>
+      <p id="empty-list" class="empty-list" hidden>ტური ვერ მოიძებნა.</p>
+    </section>
+    <p class="footer-note">ცვლილება შენახვისთანავე აისახება ამ სერვერზე გაშვებულ საიტზე.</p>
+  </section>
+</main>
+<dialog id="tour-editor" class="editor">
+  <div class="editor-header"><div><p class="eyebrow">ტურის დეტალები</p><h2 id="editor-title">ახალი ტური</h2></div><button class="icon-button" type="button" data-close aria-label="დახურვა">×</button></div>
+  <form id="tour-form">
+    <input type="hidden" name="id">
+    <div class="form-grid">
+      <label class="span-two">ტურის სახელი<input name="name" maxlength="80" required placeholder="მაგ. ბარსელონა"></label>
+      <label>ქვეყანა / რეგიონი<input name="country" maxlength="60" required placeholder="მაგ. ესპანეთი"></label>
+      <label>ხანგრძლივობა, დღე<input name="days" type="number" min="1" max="90" value="5" required></label>
+      <label>ფასი, ₾<input name="price" type="number" min="1" step="1" required></label>
+      <label>ძველი ფასი, ₾<input name="oldPrice" type="number" min="1" step="1" placeholder="არასავალდებულო"></label>
+      <label>ადგილების რაოდენობა<input name="capacity" type="number" min="1" max="100" value="8" required></label>
+      <label>თვეში გამგზავრების დღეები<input name="departure-days" value="8, 22" placeholder="მაგ. 8, 22" required><small>მძიმით გამოყავი, მაქსიმუმ 6 თარიღი</small></label>
+      <label class="span-two">მოკლე აღწერა<textarea name="desc" rows="3" maxlength="600" required></textarea></label>
+      <label>მიმართულების ძიების სიტყვები<input name="aliases" maxlength="240" placeholder="Barcelona, Spain"></label>
+      <label>ბარათის წარწერა<input name="tag" maxlength="40" placeholder="ქალაქის ტური"></label>
+      <label class="span-two">ტურის ფოტო
+        <select name="image" id="image-select" required></select>
+        <input name="photo" id="photo-file" type="file" accept="image/jpeg,image/png,image/webp">
+        <small>JPEG, PNG ან WebP · მაქსიმუმ 6 მბ</small>
+      </label>
+      <label class="publish-toggle span-two"><input name="active" type="checkbox" checked><span><b>გამოქვეყნება</b><small>გამორთვისას ტური საიტზე აღარ გამოჩნდება.</small></span></label>
+    </div>
+    <p class="discount-hint" id="discount-hint"></p>
+    <p class="form-error" id="save-error" role="alert"></p>
+    <div class="editor-footer"><button class="secondary" type="button" data-close>გაუქმება</button><button class="primary" type="submit">ცვლილებების შენახვა</button></div>
+  </form>
+</dialog>
+<div id="toast" class="toast" role="status"></div>
+<script src="admin.js"></script>
+</body></html>

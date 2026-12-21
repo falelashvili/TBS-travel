@@ -1,0 +1,40 @@
+/* Ambient motion and interaction */
+.hero::before{content:"";position:absolute;inset:0;background:inherit;pointer-events:none;animation:hero-drift 18s ease-in-out infinite alternate}
+.hero-shade{z-index:1}
+.hero-content,.hero-index{z-index:2}
+.hero-content .eyebrow,.hero-content h1,.hero-content p,.hero-content .hero-button{animation:hero-enter .7s cubic-bezier(.2,.7,.25,1) both}
+.hero-content .eyebrow{animation-delay:.08s}
+.hero-content h1{animation-delay:.17s}
+.hero-content p{animation-delay:.27s}
+.hero-content .hero-button{animation-delay:.37s}
+@keyframes hero-drift{from{transform:scale(1)}to{transform:scale(1.055)}}
+@keyframes hero-enter{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.motion-ready .reveal{opacity:0;translate:0 18px;transition:opacity .55s ease,translate .55s cubic-bezier(.2,.7,.25,1)}
+.motion-ready .reveal.is-visible,.motion-ready .reveal:focus-within{opacity:1;translate:0 0}
+#cards .card{animation:card-enter .42s ease backwards;transition:transform .25s ease,box-shadow .25s ease}
+#cards .card:nth-child(2){animation-delay:.045s}
+#cards .card:nth-child(3){animation-delay:.09s}
+#cards .card-image{overflow:hidden}
+#cards .card-image::before{content:"";position:absolute;inset:0;background-image:inherit;background-size:cover;background-position:center;transition:transform .55s cubic-bezier(.2,.7,.25,1);pointer-events:none}
+#cards .badge{z-index:1}
+@keyframes card-enter{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+.primary,.hero-button,.header-contact,.card-action{transition:background .2s ease,color .2s ease,transform .2s ease,box-shadow .2s ease}
+.hero-button span,.card-action{transition:transform .22s ease,background .2s ease,color .2s ease}
+.nav a::after{content:"";position:absolute;bottom:0;left:0;right:0;height:3px;border-radius:3px 3px 0 0;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .22s ease}
+.nav a:hover::after,.nav a.active::after{transform:scaleX(1)}
+@media(hover:hover){
+ #cards .card:hover{transform:translateY(-5px);box-shadow:0 12px 28px #24252a20}
+ #cards .card:hover .card-image::before{transform:scale(1.055)}
+ .primary:hover,.hero-button:hover{transform:translateY(-2px);box-shadow:0 6px 16px #a90e1b30}
+ .hero-button:hover span{transform:translate(2px,-2px)}
+ .card-action:hover{transform:scale(1.08)}
+}
+.primary:active,.hero-button:active,.card-action:active{transform:scale(.97)}
+.page-progress{position:fixed;top:0;left:0;width:100%;height:3px;background:var(--red);transform:scaleX(0);transform-origin:left;pointer-events:none;z-index:20}
+@media(max-width:780px){.nav a::after{display:none}}
+@media(prefers-reduced-motion:reduce){
+ .hero::before,.hero-content .eyebrow,.hero-content h1,.hero-content p,.hero-content .hero-button,#cards .card{animation:none!important}
+ .motion-ready .reveal{opacity:1;translate:none;transition:none}
+ #cards .card-image::before,.primary,.hero-button,.header-contact,.card-action,.nav a::after{transition:none!important}
+ .page-progress{display:none}
+}
