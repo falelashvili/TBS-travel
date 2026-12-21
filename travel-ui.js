@@ -224,5 +224,13 @@ function renderDeals(){
 }
 window.addEventListener("resize",()=>{mainCarousel.sync(true);dealsCarousel.sync(true);});
 renderAvailable();
-if(location.protocol==="http:"||location.protocol==="https:")fetch("/api/tours",{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).then(refreshTours).catch(()=>{});
+if(location.protocol==="http:"||location.protocol==="https:"){
+  const syncTours=()=>fetch("/api/tours",{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).then(raw=>{
+    const signature=JSON.stringify(raw);
+    if(signature!==tourSignature){tourSignature=signature;refreshTours(raw);}
+  }).catch(()=>{});
+  let tourSignature="";
+  syncTours();
+  setInterval(()=>{if(document.visibilityState==="visible")syncTours();},5000);
+}
 
