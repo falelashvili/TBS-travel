@@ -1,5 +1,5 @@
 :root{--red:#c91524;--ink:#24252a;--muted:#777982;--line:#ecebed;--bg:#f7f6f5;--soft:#fbfaf9}
-*{box-sizing:border-box}
+*{box-sizing:border-box}h1,h2,h3{text-transform:uppercase;letter-spacing:.015em}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px "Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit}button{cursor:pointer}
 a{color:inherit;text-decoration:none}
