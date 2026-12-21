@@ -1,0 +1,11 @@
+{
+  "framework": null,
+  "buildCommand": "node build-site.cjs",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/travel.js": { "includeFiles": "{data/tours.json,assets/**}" }
+  },
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api/travel" }
+  ]
+}

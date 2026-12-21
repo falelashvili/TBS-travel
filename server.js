@@ -40,7 +40,7 @@ const MIME = new Map([
   [".webp", "image/webp"]
 ]);
 const PUBLIC_FILES = new Set([
-  "/", "/index.html", "/admin.html", "/styles.css", "/app.js", "/search-data.js",
+  "/", "/index.html", "/admin.html", "/styles.css", "/travel-ui.js", "/search-data.js",
   "/preview.css", "/preview.js", "/motion.css", "/motion.js", "/water.js",
   "/admin.css", "/admin.js"
 ]);
@@ -314,12 +314,16 @@ async function handle(req,res) {
   }
 }
 
-const server=http.createServer((req,res)=>{
-  Promise.resolve(handle(req,res)).catch(()=>{if(!res.headersSent)json(res,500,{error:"სერვერის შეცდომაა."});else res.destroy();});
-});
-server.headersTimeout=15000;
-server.requestTimeout=30000;
-server.listen(PORT,HOST,()=>console.log("TBS Travel running at http://"+HOST+":"+PORT));
-setInterval(()=>{for(const [id,s] of sessions)if(s.expires<Date.now())sessions.delete(id);},60*60*1000).unref();
-process.on("SIGINT",()=>{server.close(()=>process.exit(0));});
-process.on("SIGTERM",()=>{server.close(()=>process.exit(0));});
+module.exports = { handle, startServer };
+if (require.main === module) startServer();
+function startServer() {
+  const server=http.createServer((req,res)=>{
+    Promise.resolve(handle(req,res)).catch(()=>{if(!res.headersSent)json(res,500,{error:"სერვერის შეცდომაა."});else res.destroy();});
+  });
+  server.headersTimeout=15000;
+  server.requestTimeout=30000;
+  server.listen(PORT,HOST,()=>console.log("TBS Travel running at http://"+HOST+":"+PORT));
+  setInterval(()=>{for(const [id,s] of sessions)if(s.expires<Date.now())sessions.delete(id);},60*60*1000).unref();
+  process.on("SIGINT",()=>{server.close(()=>process.exit(0));});
+  process.on("SIGTERM",()=>{server.close(()=>process.exit(0));});
+}

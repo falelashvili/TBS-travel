@@ -55,7 +55,7 @@ async function main() {
   const { execFile } = require("node:child_process");
   const http = require("node:http");
   console.log("Starting TBS Travel. Keep this window open while using the admin and site.");
-  require("./server.js");
+  require("./server.js").startServer();
   const url = "http://127.0.0.1:4173/";
   let ready = false;
   for (let attempt = 0; attempt < 40 && !ready; attempt++) {
