@@ -28,6 +28,7 @@
     </div>
   </section>
   <section id="dashboard" hidden>
+    <p id="dashboard-error" role="alert" hidden></p>
     <div class="welcome"><div><p class="eyebrow">საიტის მართვა</p><h1>გამარჯობა 👋</h1><p class="muted">ტურების განახლება აქვე აისახება საიტზე.</p></div><button class="primary add-button" id="add-tour" type="button"><span aria-hidden="true">＋</span> ახალი ტური</button></div>
     <div class="stats">
       <article class="stat-card"><span class="stat-icon red">◉</span><div><span class="stat-label">ტური სულ</span><strong id="stat-total">0</strong></div></article>
@@ -61,7 +62,7 @@
       <label class="span-two">ტურის ფოტო
         <select name="image" id="image-select" required></select>
         <input name="photo" id="photo-file" type="file" accept="image/jpeg,image/png,image/webp">
-        <small>JPEG, PNG ან WebP · მაქსიმუმ 6 მბ</small>
+        <small>JPEG, PNG ან WebP · მაქსიმუმ 4 მბ</small>
       </label>
       <label class="publish-toggle span-two"><input name="active" type="checkbox" checked><span><b>გამოქვეყნება</b><small>გამორთვისას ტური საიტზე აღარ გამოჩნდება.</small></span></label>
     </div>

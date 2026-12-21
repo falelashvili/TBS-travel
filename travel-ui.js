@@ -20,7 +20,7 @@ let options = {
   guests:Array.from({length:8},(_,i)=>({value:String(i+1),label:(i+1)+" მოგზაური"}))
 };
 const pickers = [...document.querySelectorAll(".picker")];
-const imageUrl=value=>String(value||"").startsWith("assets/")?value:"assets/"+value+".jpg";
+const imageUrl=value=>/^(assets|api\/photos)\//.test(String(value||""))?value:"assets/"+value+".jpg";
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function refreshTours(raw){
   trips=TravelSearch.schedule(new Date(),raw.map(t=>({...t,daysOfMonth:t.daysOfMonth||[8,22]})));

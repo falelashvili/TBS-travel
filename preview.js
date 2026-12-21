@@ -39,8 +39,13 @@
     '<div class="preview-controls"><div class="preview-dots"></div><button class="preview-details">ტურის დეტალები</button></div></div>';
   document.body.append(panel);
   const images=[...panel.querySelectorAll("img")], title=panel.querySelector(".preview-title");
-  const galleryFor=id=>galleries[id]||[String(trips[id]?.image||"travel").replace(/^assets\//,"").replace(/\.(?:jpg|jpeg|png|webp)$/i,"")];
-  const galleryUrl=name=>/^assets\//.test(name)?name:/\.(?:jpg|jpeg|png|webp)$/i.test(name)?"assets/"+name:"assets/"+name+".jpg";
+  const galleryFor=id=>{
+    const t=trips[id], image=t?.image||"travel";
+    const i=t?.id ? (/^tour-0[1-9]$/.test(t.id)?Number(t.id.slice(-1))-1:-1) : id;
+    const gallery=galleries[i];
+    return gallery && (image===gallery[0]||image==="assets/"+gallery[0]+".jpg")?gallery:[image];
+  };
+  const galleryUrl=name=>/^(assets|api\/photos)\//.test(name)?name:/\.(?:jpg|jpeg|png|webp)$/i.test(name)?"assets/"+name:"assets/"+name+".jpg";
   const credit=panel.querySelector(".preview-meta a"), dotBox=panel.querySelector(".preview-dots");
   let active=null, current=0, layer=0, pinned=false, openTimer, closeTimer, autoTimer, hideTimer, blocked=null, loadId=0;
   function place(){

@@ -16,7 +16,15 @@ const PRODUCTION = process.env.NODE_ENV === "production";
 const MAX_JSON = 64 * 1024;
 const MAX_PHOTO = 6 * 1024 * 1024;
 const MAX_TOURS = 500;
-const sessions = new Map();
+const cloud = Boolean(process.env.VERCEL || process.env.BLOB_READ_WRITE_TOKEN);
+const hasStore = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+const catalog = "tbs/tours.json";
+const revisions = new WeakMap();
+const photoPath = /^api\/photos\/[a-f0-9-]{36}\.(jpg|png|webp)$/;
+const storageError = () => Object.assign(new Error("ტურების შესანახად Vercel-ში დააკავშირე Private Blob საცავი და ხელახლა გაუშვი საიტი."), {status:503});
+function sign(value) {
+  return crypto.createHmac("sha256", SESSION_SECRET).update(JSON.stringify([ADMIN_USER,ADMIN_PASS,value])).digest("base64url");
+}
 const attempts = new Map();
 let writeChain = Promise.resolve();
 
@@ -69,12 +77,10 @@ function cookieValue(req, key) {
 }
 function sessionFor(req) {
   const id = cookieValue(req, "tbs_admin");
-  const s = sessions.get(id);
-  if (!s || s.expires < Date.now()) {
-    if (id) sessions.delete(id);
-    return null;
-  }
-  return { id, ...s };
+  const [expires,csrf,signature,...extra] = id.split(".");
+  if (extra.length || !csrf || !signature || !Number.isSafeInteger(Number(expires)) ||
+      Number(expires) <= Date.now() || !secureEqual(signature,sign(expires+"."+csrf))) return null;
+  return {csrf};
 }
 function setSessionCookie(req, token, maxAge) {
   const secure = PRODUCTION || req.headers["x-forwarded-proto"] === "https";
@@ -96,6 +102,11 @@ function secureEqual(a, b) {
   return crypto.timingSafeEqual(x, y);
 }
 async function readBytes(req, limit) {
+  if (req.readableEnded && req.body != null) {
+    const b=Buffer.isBuffer(req.body)?req.body:Buffer.from(typeof req.body==="string"?req.body:JSON.stringify(req.body));
+    if(b.length>limit) throw Object.assign(new Error("მოთხოვნა ძალიან დიდია."),{status:413});
+    return b;
+  }
   const chunks = [];
   let length = 0;
   for await (const chunk of req) {
@@ -116,7 +127,8 @@ async function readJson(req) {
   }
 }
 function publicAssetExists(value) {
-  if (typeof value !== "string" || !/^assets\/[a-zA-Z0-9_.-]{1,110}\.(?:jpg|jpeg|png|webp)$/i.test(value)) return false;
+  if(hasStore && photoPath.test(value)) return true;
+  if (typeof value !== "string" || !/^assets\/(?:uploads\/)?[a-zA-Z0-9_.-]{1,110}\.(?:jpg|jpeg|png|webp)$/i.test(value)) return false;
   const full = path.resolve(ROOT, value);
   const base = path.resolve(ROOT, "assets") + path.sep;
   return full.startsWith(base) && fs.existsSync(full) && fs.statSync(full).isFile();
@@ -151,6 +163,16 @@ function cleanTour(input, existing) {
   return { id, name, country, aliases, image, price, ...(oldPrice ? {oldPrice,discount} : {}), days, tag:tag || "ტური", desc, daysOfMonth, capacity, active: input.active !== false };
 }
 async function loadTours() {
+  if(hasStore) {
+    const {get}=await import("@vercel/blob");
+    const result=await get(catalog,{access:"private",useCache:false});
+    if(result) {
+      const rows=await new Response(result.stream).json();
+      if(!Array.isArray(rows)||!result.blob.etag) throw new Error("ტურების სია ვერ ჩაიტვირთა.");
+      revisions.set(rows,result.blob.etag);
+      return rows;
+    }
+  }
   try {
     const data = JSON.parse(await fs.promises.readFile(DB_FILE, "utf8"));
     return Array.isArray(data) ? data : [];
@@ -161,9 +183,22 @@ async function loadTours() {
     return [];
   }
 }
-function saveTours(tours) {
+async function saveTours(tours) {
+  if(cloud){
+    if(!hasStore) throw storageError();
+    const {put,BlobPreconditionFailedError}=await import("@vercel/blob");
+    const revision=revisions.get(tours);
+    try {
+      await put(catalog,JSON.stringify(tours),{access:"private",contentType:"application/json",addRandomSuffix:false,
+        allowOverwrite:Boolean(revision),...(revision?{ifMatch:revision}:{})});
+    } catch(err) {
+      if(err instanceof BlobPreconditionFailedError) throw Object.assign(new Error("ტურების სია შეიცვალა. განაახლე გვერდი."),{status:409});
+      throw err;
+    }
+    return;
+  }
   const json = JSON.stringify(tours, null, 2) + "\n";
-  writeChain = writeChain.then(async () => {
+  writeChain = writeChain.catch(()=>{}).then(async () => {
     const tmp = DB_FILE + "." + crypto.randomUUID() + ".tmp";
     await fs.promises.writeFile(tmp, json, {encoding:"utf8", flag:"wx"});
     try { await fs.promises.rename(tmp, DB_FILE); }
@@ -202,6 +237,13 @@ async function handle(req,res) {
   const requestUrl = new URL(req.url, "http://localhost");
   const route = requestUrl.pathname;
   try {
+    if(req.method==="GET" && hasStore && photoPath.test(route.slice(1))){
+      const {get}=await import("@vercel/blob");
+      const file=await get(route.slice(1),{access:"private"});
+      if(!file)return send(res,404,"Not found");
+      return send(res,200,Buffer.from(await new Response(file.stream).arrayBuffer()),{
+        "Content-Type":MIME.get(path.extname(route)), "Cache-Control":"public,max-age=86400"});
+    }
     if (req.method === "GET" && route === "/api/tours") {
       const all=await loadTours();
       return json(res,200,all.filter(t=>t.active!==false));
@@ -217,15 +259,14 @@ async function handle(req,res) {
         return json(res,401,{error:"სახელი ან პაროლი არასწორია."});
       }
       clearLoginFailures(ip);
-      const token=crypto.randomBytes(32).toString("base64url");
       const csrf=crypto.randomBytes(24).toString("base64url");
-      sessions.set(token,{csrf,expires:Date.now()+8*60*60*1000});
+      const payload=(Date.now()+8*60*60*1000)+"."+csrf;
+      const token=payload+"."+sign(payload);
       return json(res,200,{username,csrf},{ "Set-Cookie":setSessionCookie(req,token,8*60*60) });
     }
     if (req.method === "POST" && route === "/api/logout") {
       const session=requireSession(req,res,true);
       if(!session)return;
-      sessions.delete(session.id);
       return json(res,200,{ok:true},{"Set-Cookie":setSessionCookie(req,"",0)});
     }
     if (req.method === "GET" && route === "/api/session") {
@@ -248,7 +289,17 @@ async function handle(req,res) {
             if(/^assets\/[a-zA-Z0-9_./-]+\.(?:jpg|jpeg|png|webp)$/i.test(rel))files.push({name:rel.slice(7),path:rel});
           }
         }
-        await collect(base);files.sort((a,b)=>a.name.localeCompare(b.name));return json(res,200,files);
+        await collect(base);
+        if(hasStore){
+          const {list}=await import("@vercel/blob");
+          let cursor;
+          do {
+            const page=await list({prefix:"api/photos/",cursor});
+            for(const entry of page.blobs)if(photoPath.test(entry.pathname))files.push({name:path.basename(entry.pathname),path:entry.pathname});
+            cursor=page.hasMore?page.cursor:null;
+          }while(cursor);
+        }
+        files.sort((a,b)=>a.name.localeCompare(b.name));return json(res,200,files);
       }
       if(req.method==="GET" && route==="/api/admin/tours") return json(res,200,await loadTours());
       if(req.method==="POST" && route==="/api/admin/tours") {
@@ -279,6 +330,13 @@ async function handle(req,res) {
         const bytes=await readBytes(req,MAX_PHOTO);
         const ext=photoType(bytes);
         if(!ext) return json(res,415,{error:"აირჩიე JPEG, PNG ან WebP ფოტო."});
+        if(cloud){
+          if(!hasStore) throw storageError();
+          const {put}=await import("@vercel/blob");
+          const image="api/photos/"+crypto.randomUUID()+ext;
+          await put(image,bytes,{access:"private",addRandomSuffix:false,contentType:MIME.get(ext)});
+          return json(res,201,{image});
+        }
         const directory=path.join(ROOT,"assets","uploads");
         await fs.promises.mkdir(directory,{recursive:true});
         const file=crypto.randomUUID()+ext;
@@ -309,6 +367,9 @@ async function handle(req,res) {
       "Permissions-Policy":"camera=(), microphone=(), geolocation=()"
     });
   } catch(err) {
+    if(err.name?.startsWith("Blob") || err.message?.startsWith("Vercel Blob")) {
+      return json(res,503,{error:"საცავთან დაკავშირება ვერ მოხერხდა. შეამოწმე Private Blob-ის კავშირი."});
+    }
     const status=err.status||400;
     json(res,status,{error:err.message||"სერვერის შეცდომაა."});
   }
@@ -323,7 +384,6 @@ function startServer() {
   server.headersTimeout=15000;
   server.requestTimeout=30000;
   server.listen(PORT,HOST,()=>console.log("TBS Travel running at http://"+HOST+":"+PORT));
-  setInterval(()=>{for(const [id,s] of sessions)if(s.expires<Date.now())sessions.delete(id);},60*60*1000).unref();
   process.on("SIGINT",()=>{server.close(()=>process.exit(0));});
   process.on("SIGTERM",()=>{server.close(()=>process.exit(0));});
 }
