@@ -33,7 +33,7 @@ function refreshTours(raw){
   };
   values={destination:"",month:"",guests:"2"};applied={destination:"",month:"",guests:2};
   pickers.forEach(p=>{const selected=options[p.dataset.picker].find(o=>o.value===values[p.dataset.picker]);p.querySelector(".picker-value").textContent=selected?.label||options[p.dataset.picker][0].label;});
-  summary.hidden=true;render(trips.filter(t=>!t.discount));renderDeals();
+  renderAvailable();
 }
 function closePicker(p,focus=false){
   p.classList.remove("is-open");
@@ -57,6 +57,11 @@ function fillPicker(p,query=""){
     if(o.detail){const small=document.createElement("small");small.textContent=o.detail;b.append(small);}
     b.addEventListener("click",()=>{
       values[key]=o.value;p.querySelector(".picker-value").textContent=o.label;
+      if(key==="guests"){
+        applied={...applied,guests:Number(o.value)};
+        renderAvailable();
+        if(!summary.hidden)summary.firstChild.textContent="ნაპოვნია "+TravelSearch.search(trips,applied).length+" ტური · "+(applied.destination||"ყველა მიმართულება")+" · "+(applied.month?TravelSearch.monthLabel(dateForMonth(applied.month)):"ნებისმიერი დრო")+" · "+applied.guests+" მოგზაური · დემო განრიგი";
+      }
       closePicker(p,true);
     });
     box.append(b);
@@ -138,13 +143,13 @@ function resetSearch(){
     p.querySelector(".picker-value").textContent=options[p.dataset.picker].find(o=>o.value===values[p.dataset.picker]).label;
   });
   applied={destination:"",month:"",guests:2};
-  summary.hidden=true;render(trips);
+  summary.hidden=true;renderAvailable();
 }
 form.addEventListener("submit",e=>{
   e.preventDefault();pickers.forEach(p=>closePicker(p));
   applied={destination:values.destination,month:values.month,guests:Number(values.guests)};
   const found=TravelSearch.search(trips,applied);
-  render(found);
+  renderAvailable();
   const label=applied.month?TravelSearch.monthLabel(dateForMonth(applied.month)):"ნებისმიერი დრო";
   summary.replaceChildren();
   const text=document.createElement("span");
@@ -206,13 +211,18 @@ function render(list){
   cards.scrollLeft=0;
   mainCarousel.sync(true);
 }
+function renderAvailable(){
+  const found=TravelSearch.search(trips,applied);
+  render(found.filter(t=>!t.discount));
+  dealTrips=found.filter(t=>t.discount);
+  renderDeals();
+}
 function renderDeals(){
   renderInto(dealCards,dealTrips);
   dealCards.scrollLeft=0;
   dealsCarousel.sync(true);
 }
 window.addEventListener("resize",()=>{mainCarousel.sync(true);dealsCarousel.sync(true);});
-render(trips.filter(t=>!t.discount));
-renderDeals();
+renderAvailable();
 if(location.protocol==="http:"||location.protocol==="https:")fetch("/api/tours",{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).then(refreshTours).catch(()=>{});
 
