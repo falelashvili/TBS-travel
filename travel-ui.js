@@ -44,7 +44,7 @@ function closePicker(p,focus=false){
 function fillPicker(p,query=""){
   const key=p.dataset.picker, box=p.querySelector(".picker-options");
   const q=TravelSearch.normalize(query);
-  const list=options[key].filter(o=>!q || TravelSearch.normalize([o.label,o.detail,o.keywords].join(" ")).includes(q));
+  const list=options[key].filter(o=>!q || TravelSearch.normalize([o.label,o.detail,o.keywords,window.translateTravel?.(o.label),window.translateTravel?.(o.detail || "")].join(" ")).includes(q));
   box.replaceChildren();
   if(!list.length){
     const empty=document.createElement("div");empty.className="picker-empty";empty.textContent="ვერ მოიძებნა";box.append(empty);return;
@@ -127,9 +127,10 @@ function renderCards(list){renderInto(cards,list);}function showTrip(index){
   dialog.showModal();
   document.querySelector("#booking").addEventListener("submit",e=>{
     e.preventDefault();
+    const data = new FormData(e.currentTarget);
     const d=departures[Number(document.querySelector("#departure").value)];
     if(!d)return;
-    content.innerHTML='<div class="detail-body"><div class="kicker">TBS TRAVEL</div><h2>მოთხოვნა მომზადებულია</h2><p>'+t.name+' · '+TravelSearch.dateLabel(d.date)+' · '+applied.guests+' მოგზაური</p><p>ტელეფონი: '+esc(data.get("phone"))+'</p><p>ეს დემოა. მონაცემები არ გაგზავნილა და არ შენახულა.</p><button class="primary" id="done">დახურვა</button></div>';
+    content.innerHTML='<div class="detail-body"><div class="kicker">TBS TRAVEL</div><h2>მოთხოვნა მომზადებულია</h2><p>'+esc(t.name)+' · '+TravelSearch.dateLabel(d.date)+' · '+applied.guests+' მოგზაური</p><p>ტელეფონი: '+esc(data.get("phone"))+'</p><p>ეს დემოა. მონაცემები არ გაგზავნილა და არ შენახულა.</p><button class="primary" id="done">დახურვა</button></div>';
     document.querySelector("#done").onclick=()=>dialog.close();
   });
 }

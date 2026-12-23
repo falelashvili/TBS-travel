@@ -11,8 +11,8 @@ const TravelSearch = (() => {
     {name:"კაპადოკიის საჰაერო ტური",country:"თურქეთი",aliases:"cappadocia turkey turkiye",image:"travel",price:790,oldPrice:990,discount:20,days:5,tag:"ფასდაკლება −20%",desc:"კაპადოკიის ხეობები და საჰაერო ბურთებით ცნობილი ხედები.",daysOfMonth:[11,25],capacity:7}
   ];
   const key = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0");
-  const dateLabel = d => new Intl.DateTimeFormat("ka-GE",{day:"numeric",month:"long",year:"numeric"}).format(d);
-  const monthLabel = d => new Intl.DateTimeFormat("ka-GE",{month:"long",year:"numeric"}).format(d);
+  const dateLabel = d => new Intl.DateTimeFormat(typeof document === "undefined" ? "ka-GE" : document.documentElement.lang,{day:"numeric",month:"long",year:"numeric"}).format(d);
+  const monthLabel = d => new Intl.DateTimeFormat(typeof document === "undefined" ? "ka-GE" : document.documentElement.lang,{month:"long",year:"numeric"}).format(d);
   const normalize = s => String(s || "").trim().toLocaleLowerCase().replace(/\s+/g," ");
   function schedule(today = new Date(), source = trips){
     const start = new Date(today.getFullYear(),today.getMonth(),today.getDate());
