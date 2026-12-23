@@ -2,13 +2,16 @@
   const url = new URL(location.href);
   const lang = url.searchParams.get('lang');
   const picker = document.querySelector('#site-language');
-  picker.value = ['en', 'ru'].includes(lang) ? lang : 'ka';
-  picker.addEventListener('change', () => {
-    if (picker.value === 'ka') url.searchParams.delete('lang');
-    else url.searchParams.set('lang', picker.value);
-    location.assign(url.href);
-  });
-  if (picker.value === 'ka') return;
+  const activeLanguage = ['en', 'ru'].includes(lang) ? lang : 'ka';
+  for (const link of picker.querySelectorAll('a')) {
+    const target = new URL(url);
+    if (link.hreflang === 'ka') target.searchParams.delete('lang');
+    else target.searchParams.set('lang', link.hreflang);
+    link.href = target.href;
+    if (link.hreflang === activeLanguage) link.setAttribute('aria-current', 'true');
+    else link.removeAttribute('aria-current');
+  }
+  if (activeLanguage === 'ka') return;
   document.documentElement.lang = lang;
   const column = lang === 'en' ? 1 : 2;
   const dictionary = new Map(`მთავარი|Home|Главная
