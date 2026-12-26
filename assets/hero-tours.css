@@ -1,0 +1,64 @@
+.tour-hero-background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-position: center;
+  background-size: cover;
+}
+.hero:has(.tour-hero-background:not([hidden]))::before,
+.hero:has(.tour-hero-background:not([hidden])) .water-canvas,
+.hero:has(.tour-hero-background:not([hidden])) .hero-index {
+  display: none;
+}
+.hero:has(.tour-hero-background:not([hidden])) .hero-shade {
+  background: linear-gradient(90deg,#101c2ac9 0%,#101c2a88 42%,#101c2a22 100%),linear-gradient(0deg,#101c2a75,transparent 55%);
+}
+.tour-hero-panel {
+  position: absolute;
+  z-index: 2;
+  right: max(4.25%, calc((100% - 1320px)/2));
+  bottom: 28px;
+  width: min(38%, 490px);
+}
+.tour-hero-panel[hidden] { display: none; }
+.tour-hero-thumbs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.tour-hero-thumb {
+  height: clamp(110px, 12vw, 180px);
+  background-size: cover;
+  background-position: center;
+  color: white;
+  border: 1px solid #ffffff75;
+  border-radius: 15px;
+  text-align: left;
+  padding: 12px;
+  display: flex;
+  align-items: end;
+  font-weight: 700;
+  transition: transform .2s, border-color .2s;
+}
+.tour-hero-thumb:hover { transform: translateY(-4px); border-color: white; }
+.tour-hero-controls { display: flex; gap: 10px; align-items: center; margin-top: 14px; }
+.tour-hero-controls button {
+  border: 1px solid #ffffffb0;
+  background: #14223365;
+  color: white;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  font-size: 20px;
+}
+.tour-hero-count { font: 600 12px Arial,sans-serif; margin-left: auto; }
+@media (max-width: 900px) {
+  .hero:has(.tour-hero-panel) { height: 640px; }
+  .tour-hero-panel { width: calc(100% - 56px); right: 28px; }
+  .tour-hero-thumb { height: 115px; }
+}
+@media (max-width: 500px) {
+  .hero:has(.tour-hero-panel) { height: 575px; }
+  .tour-hero-panel { width: calc(100% - 32px); right: 16px; bottom: 16px; }
+  .tour-hero-thumbs { gap: 7px; }
+  .tour-hero-thumb { height: 90px; padding: 7px; font-size: 12px; border-radius: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-hero-thumb { transition: none; }
+}
