@@ -119,3 +119,13 @@ dialog{width:min(510px,calc(100% - 30px));border:0;border-radius:18px;padding:0;
 #site-language a:hover,#site-language a[aria-current]{color:#c91524}
 #site-language a[aria-current]{border-bottom-color:currentColor}
 @media(max-width:780px){#site-language{margin-left:auto}.header .menu-toggle{order:2}}
+
+.header-inner{justify-content:initial;gap:clamp(12px,2.4vw,36px)}
+.header .nav{margin-inline:auto}
+#site-language{gap:5px;white-space:nowrap}
+.language-globe{display:inline-flex;color:#c91524;margin-right:3px}
+.language-globe svg{width:19px;height:19px}
+#site-language a{border:0;border-radius:6px;padding:6px 5px}
+#site-language a[aria-current]{background:#fcebed;color:#c91524}
+.header .header-contact{background:#c91524;color:white;border:0;border-radius:40px;padding:0 22px;height:48px}
+@media(max-width:780px){.header-inner{gap:10px}#site-language{margin-left:auto}.header .menu-toggle{order:2}}
