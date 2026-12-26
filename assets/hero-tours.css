@@ -62,3 +62,7 @@
 @media (prefers-reduced-motion: reduce) {
   .tour-hero-thumb { transition: none; }
 }
+
+.header{position:sticky;top:0;z-index:20}
+.hero-flight{position:absolute;z-index:2;pointer-events:none;right:6%;top:3%;width:min(39%,600px);height:auto;filter:drop-shadow(0 2px 4px #15273765)}
+@media(max-width:900px){.hero-flight{width:36%;right:4%;top:1%}}
